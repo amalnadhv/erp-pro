@@ -1,4 +1,4 @@
-# Comrade ERP Pro — SQLite edition
+﻿# Zentro ERP Suite - SQLite edition
 
 A full ERP web app (React + TypeScript) backed by a **local SQLite database**.
 No cloud account, no Supabase project, no service keys — data lives in a file
@@ -87,3 +87,4 @@ This is a local/self-hosted build. Before exposing it to the internet:
 ## License
 
 MIT
+
