@@ -3689,6 +3689,7 @@ const ExchangeRates = ({ fmtMoney }) => {
             })}>＋ New Rate</button>
           </div>
         </div>
+        {loadError && <div className="inv-error" style={{ marginBottom: 10 }}>?? {loadError} <button className="btn-cancel" style={{ marginLeft: 8, padding: '2px 8px' }} onClick={loadDocs}>Retry</button></div>}
         <div className="grid-wrap">
           <table className="data-grid">
             <thead>
@@ -5553,6 +5554,7 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
   const [statusFilter, setStatusFilter] = useState('All')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [grnDocs, setGrnDocs] = useState([])
   const [scanOpen, setScanOpen] = useState(false)
   const [payLinkDoc, setPayLinkDoc] = useState<any>(null)
@@ -5564,11 +5566,12 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
 
   const loadDocs = async () => {
     setLoading(true)
-    setDocs([])
+    setLoadError('')
     try {
-      const { data } = await supabase.from(TABLE).select('*').order('created_at', { ascending: false }).limit(200)
-      setDocs(data || [])
-    } catch (err) { console.error(err) } finally { setLoading(false) }
+      const { data, error } = await supabase.from(TABLE).select('*').order('created_at', { ascending: false }).limit(200)
+      if (error) { console.error(error); setLoadError(error.message || 'Failed to load'); setDocs([]) }
+      else setDocs(data || [])
+    } catch (err: any) { console.error(err); setLoadError(err?.message || 'Failed to load'); setDocs([]) } finally { setLoading(false) }
   }
   useEffect(() => { loadDocs() }, [TABLE])
 
@@ -5591,8 +5594,10 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
   const filtered = docs.filter((d) => {
     if (statusFilter !== 'All' && d.status !== statusFilter) return false
     const dt = docDate(d)
-    if (dateFrom && dt < dateFrom) return false
-    if (dateTo && dt > dateTo) return false
+    if (dateFrom && dt && dt < dateFrom) return false
+    if (dateTo && dt && dt > dateTo) return false
+    if (dateFrom && !dt) return false
+    if (dateTo && !dt) return false
     if (!search) return true
     return ((d[NO_FIELD] || '') + ' ' + (d[PARTY_KEY] || '')).toLowerCase().includes(search.toLowerCase())
   })
@@ -5860,7 +5865,8 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
           <label style={{ fontSize: 12, color: '#64748b' }}>From <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} style={{ marginLeft: 4 }} /></label>
           <label style={{ fontSize: 12, color: '#64748b' }}>To <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} style={{ marginLeft: 4 }} /></label>
           {(dateFrom || dateTo) && <button className="btn-cancel" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear</button>}
-          <span className="total-records" style={{ marginLeft: 'auto' }}>Total Value: <b>{fmtMoney(filtered.reduce((s, d) => s + Number(d.grand_total || 0), 0), taxConfig.currency)}</b></span>
+          <button className="btn-cancel" style={{ padding: '4px 10px', fontSize: 11 }} onClick={loadDocs} disabled={loading}>{loading ? 'Loading...' : 'Retrieve / Refresh'}</button>
+          <span className="total-records" style={{ marginLeft: 'auto' }}>Records: <b>{filtered.length}</b> | Total: <b>{fmtMoney(filtered.reduce((s, d) => s + Number(d.grand_total || 0), 0), taxConfig.currency)}</b></span>
         </div>
         <ShareBar title={cfg.title} columns={[{ key: 'no', label: 'Doc No' }, { key: 'date', label: 'Date' }, { key: 'party', label: PARTY_LABEL }, { key: 'status', label: 'Status' }, { key: 'total', label: 'Total', numeric: true }]} rows={filtered.map((d) => ({ no: d[NO_FIELD] || '', date: docDate(d), party: d[PARTY_KEY] || '', status: d.status || '', total: fmtMoney(d.grand_total || 0) }))} />
         <div className="grid-wrap">
@@ -9385,7 +9391,7 @@ const App = () => {
       </div>
 
       <footer className="erp-footer">
-        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.1</span>
+        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.2</span>
         <span><span className="footer-region" onClick={() => setRegion(region === 'Global' ? 'GCC — MENA' : 'Global')} title="Click to toggle region">{region}</span></span>
         <span>© 2026 <b>{region}</b> — All Rights Reserved</span>
         {authTenant && <span>Credit: <b style={{ color: Number(authTenant.credit_balance) > 20 ? '#22c55e' : '#ef4444' }}>AED {Number(authTenant.credit_balance || 0).toFixed(2)}</b></span>}
