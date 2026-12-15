@@ -8762,13 +8762,24 @@ const App = () => {
   /* ================= ADMIN: COMPANY PROFILE ================= */
   const loadProfile = async () => {
     try {
-      const { data } = await supabase.from('company_profile').select('*').limit(1)
+      const { data, error } = await supabase.from('company_profile').select('*').limit(1)
+      if (error) { console.error('Profile load error:', error); setCompanyProfile({ id: null, data: { company_name: '', legal_name: '', trade_name: '', phone: '', email: '', website: '', address_line1: '', address_line2: '', city: '', state: '', country: region || '', postal_code: '', tax_id: '', cr_number: '', vat_number: '', base_currency: getActiveCurrency(), vat_rate: taxConfig.standard_rate || 0, fiscal_year_start: '01', auditor_firm: '', auditor_name: '', auditor_license: '', auditor_address: '', zatca_enabled: false, zatca_endpoint: '', zatca_csid: '' }, saving: false, error: error.message || 'Failed to load company profile' }); return }
       if (data && data.length) {
         setCompanyProfile({ id: data[0].id, data: data[0], saving: false, error: '' })
         const tc = await fetchTaxConfig(data[0].country)
         setTaxConfig(tc)
+      } else {
+        // No profile row exists yet - create a default one so the screen is usable
+        const defaults: any = { company_name: '', legal_name: '', trade_name: '', phone: '', email: '', website: '', address_line1: '', address_line2: '', city: '', state: '', country: region || 'UAE', postal_code: '', tax_id: '', cr_number: '', vat_number: '', base_currency: getActiveCurrency(), vat_rate: taxConfig.standard_rate || 0, fiscal_year_start: '01', auditor_firm: '', auditor_name: '', auditor_license: '', auditor_address: '', zatca_enabled: false, zatca_endpoint: '', zatca_csid: '' }
+        const { data: ins, error: insErr } = await supabase.from('company_profile').insert(defaults).select()
+        if (!insErr && ins && ins.length) {
+          setCompanyProfile({ id: ins[0].id, data: ins[0], saving: false, error: '' })
+        } else {
+          // If insert fails (RLS/schema), still show an editable form and save via upsert later
+          setCompanyProfile({ id: null, data: defaults, saving: false, error: insErr ? ('Profile row missing and could not be created: ' + (insErr.message || insErr)) : '' })
+        }
       }
-    } catch (err) { console.error('Profile load error:', err) }
+    } catch (err: any) { console.error('Profile load error:', err); setCompanyProfile((prev: any) => prev || { id: null, data: { company_name: '', country: region || '', base_currency: getActiveCurrency(), vat_rate: 0, fiscal_year_start: '01', zatca_enabled: false }, saving: false, error: err?.message || 'Failed to load company profile' }) }
   }
 
   const saveProfile = async (form, setFormFn) => {
@@ -8776,18 +8787,24 @@ const App = () => {
     setFormFn({ ...form, saving: true, error: '' })
     try {
       const payload = { ...form.data }
-      const { error } = await supabase.from('company_profile').update(payload).eq('id', form.id)
+      let error = null
+      if (form.id) {
+        ({ error } = await supabase.from('company_profile').update(payload).eq('id', form.id))
+      } else {
+        const res = await supabase.from('company_profile').insert(payload).select()
+        error = res.error
+        if (!error && res.data && res.data[0]) form = { ...form, id: res.data[0].id, data: res.data[0] }
+      }
       if (error) throw error
       logActivity('UPDATE', 'Company Profile', 'Saved profile')
       setFormFn({ ...form, saving: false })
-      // Reload tax config after profile save
       const tc = await fetchTaxConfig(form.data.country)
       setTaxConfig(tc)
       if (COUNTRY_CURRENCIES[form.data.country]) {
         setRegion(form.data.country)
         saveCountrySetting(form.data.country)
       }
-    } catch (err) { setFormFn({ ...form, saving: false, error: err.message }) }
+    } catch (err: any) { setFormFn({ ...form, saving: false, error: err?.message || 'Save failed' }) }
   }
 
   /* ================= ADMIN: USERS & ROLES ================= */
