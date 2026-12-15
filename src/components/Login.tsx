@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { supabase } from '../utils/supabaseClient'
 
 const Login = ({ onLogin }: { onLogin: (user: any, tenant: any) => void }) => {
@@ -46,7 +46,7 @@ const Login = ({ onLogin }: { onLogin: (user: any, tenant: any) => void }) => {
       <div style={{ width: 420, background: '#fff', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,.12)', overflow: 'hidden' }}>
         <div style={{ background: bg, padding: '32px 32px 24px', textAlign: 'center' }}>
           <div style={{ fontSize: 26, fontWeight: 800, color: '#fff', fontFamily: "'Bahnschrift',sans-serif" }}>
-            Comrade ERP Pro<span style={{ fontSize: 12, verticalAlign: 'super' }}>&reg;</span>
+            Zentro ERP Suite<span style={{ fontSize: 12, verticalAlign: 'super' }}>&reg;</span>
           </div>
           <div style={{ fontSize: 13, color: 'rgba(255,255,255,.85)', marginTop: 4 }}>
             {mode === 'login' ? 'Sign in to your account' : 'Start your free trial — $100 credit included'}
@@ -96,3 +96,4 @@ const lbl: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 6
 const inp: React.CSSProperties = { width: '100%', padding: '10px 13px', border: '1px solid #d1d5db', borderRadius: 8, fontSize: 14, outline: 'none', boxSizing: 'border-box' }
 
 export default Login
+
