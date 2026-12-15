@@ -48,6 +48,7 @@ import { fetchTaxConfig, TaxConfig } from '../utils/taxConfig'
 import { COUNTRY_CURRENCIES, formatMoney, getActiveCurrency, setActiveCountry } from '../utils/currency'
 import { installEnterKeyNavigation } from '../utils/enterNavigation'
 import { ReportRetrieveButton, useRetrieve } from './ReportRetrieveButton'
+import { useDateFilter } from '../hooks/useDateFilter'
 import './App.css'
 
 const MENUS = [
@@ -656,6 +657,8 @@ const InvoiceWorkspace = ({ inv, products, patch, addItem, updItem, rmItem, look
   const [scanOpen, setScanOpen] = useState(false)
   const [scanFile, setScanFile] = useState<File | null>(null)
   const [scanPreview, setScanPreview] = useState('')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
   const [scanData, setScanData] = useState<any>(null)
   const [scanErr, setScanErr] = useState('')
   const [scanBusy, setScanBusy] = useState(false)
@@ -9349,7 +9352,7 @@ const App = () => {
       </div>
 
       <footer className="erp-footer">
-        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v1.0</span>
+        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.0</span>
         <span><span className="footer-region" onClick={() => setRegion(region === 'Global' ? 'GCC — MENA' : 'Global')} title="Click to toggle region">{region}</span></span>
         <span>© 2026 <b>{region}</b> — All Rights Reserved</span>
         {authTenant && <span>Credit: <b style={{ color: Number(authTenant.credit_balance) > 20 ? '#22c55e' : '#ef4444' }}>AED {Number(authTenant.credit_balance || 0).toFixed(2)}</b></span>}
