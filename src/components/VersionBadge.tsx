@@ -8,7 +8,7 @@ const VersionBadge: React.FC<{
   className?: string
   placement?: 'left' | 'center' | 'right'
 }> = ({ className, placement = 'right' }) => {
-  const version = '2.0.0'
+  const version = '2.0.1'
 
   return (
     <div

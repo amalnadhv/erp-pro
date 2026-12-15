@@ -9,7 +9,7 @@ const VersionBanner: React.FC<{
   showBadge: boolean
   className?: string
 }> = ({ showBadge = true, className }) => {
-  const version = '2.0.0'
+  const version = '2.0.1'
 
   if (!showBadge) return null
 

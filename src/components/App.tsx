@@ -840,6 +840,13 @@ const InvoiceWorkspace = ({ inv, products, patch, addItem, updItem, rmItem, look
       {inv.step === 2 && (
         <div className="inv-card">
           <h4>📦 Line Items</h4>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', background: '#f8fafc', padding: '10px 12px', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Date Range:</span>
+            <label style={{ fontSize: 12, color: '#64748b' }}>From <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} style={{ marginLeft: 4, padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 12 }} /></label>
+            <label style={{ fontSize: 12, color: '#64748b' }}>To <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} style={{ marginLeft: 4, padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 6, fontSize: 12 }} /></label>
+            {(dateFrom || dateTo) && <button className="btn-cancel" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear</button>}
+            <span style={{ fontSize: 11, color: '#94a3b8', marginLeft: 'auto' }}>Shows line items within selected date range</span>
+          </div>
           <div className="items-table">
             <div className="items-header">
               <span className="col-code">Code / Product</span>
@@ -5544,6 +5551,8 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
   const [form, setForm] = useState(null)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
   const [grnDocs, setGrnDocs] = useState([])
   const [scanOpen, setScanOpen] = useState(false)
   const [payLinkDoc, setPayLinkDoc] = useState<any>(null)
@@ -5581,6 +5590,9 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
 
   const filtered = docs.filter((d) => {
     if (statusFilter !== 'All' && d.status !== statusFilter) return false
+    const dt = docDate(d)
+    if (dateFrom && dt < dateFrom) return false
+    if (dateTo && dt > dateTo) return false
     if (!search) return true
     return ((d[NO_FIELD] || '') + ' ' + (d[PARTY_KEY] || '')).toLowerCase().includes(search.toLowerCase())
   })
@@ -5841,11 +5853,14 @@ const DocWorkspace = ({ cfg, fmtMoney, taxConfig, authTenant }) => {
             <button className="btn-add" onClick={() => setForm(blankDoc())}>＋ New Document</button>
           </div>
         </div>
-        <div className="report-controls" style={{ marginBottom: 12 }}>
+        <div className="report-controls" style={{ marginBottom: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {Object.entries(counts).map(([st, n]) => (
             <button key={st} className={`filter-btn ${statusFilter === st ? 'active' : ''}`} onClick={() => setStatusFilter(st)}>{st} ({n})</button>
           ))}
-          <span className="total-records">Total Value: <b>{fmtMoney(filtered.reduce((s, d) => s + Number(d.grand_total || 0), 0), taxConfig.currency)}</b></span>
+          <label style={{ fontSize: 12, color: '#64748b' }}>From <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} style={{ marginLeft: 4 }} /></label>
+          <label style={{ fontSize: 12, color: '#64748b' }}>To <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} style={{ marginLeft: 4 }} /></label>
+          {(dateFrom || dateTo) && <button className="btn-cancel" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear</button>}
+          <span className="total-records" style={{ marginLeft: 'auto' }}>Total Value: <b>{fmtMoney(filtered.reduce((s, d) => s + Number(d.grand_total || 0), 0), taxConfig.currency)}</b></span>
         </div>
         <ShareBar title={cfg.title} columns={[{ key: 'no', label: 'Doc No' }, { key: 'date', label: 'Date' }, { key: 'party', label: PARTY_LABEL }, { key: 'status', label: 'Status' }, { key: 'total', label: 'Total', numeric: true }]} rows={filtered.map((d) => ({ no: d[NO_FIELD] || '', date: docDate(d), party: d[PARTY_KEY] || '', status: d.status || '', total: fmtMoney(d.grand_total || 0) }))} />
         <div className="grid-wrap">
@@ -7806,6 +7821,8 @@ const App = () => {
   const [showResults, setShowResults] = useState(false)
   const { isOnline, queueCount, syncing, cacheAllCritical, queueAction } = useOffline()
   const [listSearch, setListSearch] = useState('')
+  const [listDateFrom, setListDateFrom] = useState('')
+  const [listDateTo, setListDateTo] = useState('')
   const [sortCol, setSortCol] = useState(null)
   const [sortDir, setSortDir] = useState('asc')
   const searchWrapRef = useRef(null)
@@ -7974,6 +7991,17 @@ const App = () => {
     let filtered = rows
     const q = listSearch.toLowerCase().trim()
     if (q) { filtered = rows.filter((r) => columns.some((c) => String(r[c.key] || '').toLowerCase().includes(q))) }
+    if (listDateFrom || listDateTo) {
+      const dateKeys = ['created_at', 'invoice_date', 'doc_date', 'entry_date', 'payment_date', 'date', 'txn_date', 'order_date', 'due_date']
+      filtered = filtered.filter((r) => {
+        const key = dateKeys.find((k) => r[k])
+        if (!key) return true
+        const v = String(r[key]).slice(0, 10)
+        if (listDateFrom && v < listDateFrom) return false
+        if (listDateTo && v > listDateTo) return false
+        return true
+      })
+    }
     if (sortCol) {
       filtered = [...filtered].sort((a, b) => {
         let av = a[sortCol], bv = b[sortCol]
@@ -8856,6 +8884,7 @@ const App = () => {
           ⚠️ Supabase not configured — set <code>VITE_SUPABASE_ANON_KEY</code> (and <code>VITE_SUPABASE_URL</code>) in <code>.env</code>, then restart the dev server. The app loads but data calls will fail until then.
         </div>
       )}
+      <VersionBanner showBadge={true} />
       <header className="erp-header">
         <div className="header-left">
           <button className="mobile-menu-btn" onClick={() => setSidebarOpen((v) => !v)} style={{ display: 'none', background: 'none', border: 'none', color: '#fff', fontSize: 20, cursor: 'pointer', padding: '2px 6px' }} title="Toggle menu">☰</button>
@@ -9285,6 +9314,9 @@ const App = () => {
             <div className="list-toolbar">
               <span className="page-name">📍 {activePage}</span>
               <input className="list-search" placeholder="🔍 Search anything..." value={listSearch} onChange={(e) => setListSearch(e.target.value)} />
+                            <label style={{ fontSize: 12, color: '#64748b' }}>From <input type="date" value={listDateFrom} onChange={(e) => setListDateFrom(e.target.value)} style={{ marginLeft: 4 }} /></label>
+              <label style={{ fontSize: 12, color: '#64748b' }}>To <input type="date" value={listDateTo} onChange={(e) => setListDateTo(e.target.value)} style={{ marginLeft: 4 }} /></label>
+              {(listDateFrom || listDateTo) && <button className="btn-cancel" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => { setListDateFrom(''); setListDateTo('') }}>Clear</button>}
               <span className="total-records">Total: <b>{displayRows.length}</b> records</span>
               <button className="btn-add" onClick={() => {
                 if (activePage === 'Customer') openPartnerForm('customer', null)
@@ -9353,7 +9385,7 @@ const App = () => {
       </div>
 
       <footer className="erp-footer">
-        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.0</span>
+        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.1</span>
         <span><span className="footer-region" onClick={() => setRegion(region === 'Global' ? 'GCC — MENA' : 'Global')} title="Click to toggle region">{region}</span></span>
         <span>© 2026 <b>{region}</b> — All Rights Reserved</span>
         {authTenant && <span>Credit: <b style={{ color: Number(authTenant.credit_balance) > 20 ? '#22c55e' : '#ef4444' }}>AED {Number(authTenant.credit_balance || 0).toFixed(2)}</b></span>}
