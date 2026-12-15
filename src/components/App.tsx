@@ -49,6 +49,7 @@ import { COUNTRY_CURRENCIES, formatMoney, getActiveCurrency, setActiveCountry } 
 import { installEnterKeyNavigation } from '../utils/enterNavigation'
 import { ReportRetrieveButton, useRetrieve } from './ReportRetrieveButton'
 import { useDateFilter } from '../hooks/useDateFilter'
+import VersionBanner from './VersionBanner'
 import './App.css'
 
 const MENUS = [
