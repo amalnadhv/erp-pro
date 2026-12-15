@@ -1,0 +1,11 @@
+Zentro ERP Suite Version 2.0.0
+==============================
+Brand: Zentro ERP Suite (changed from Comrade ERP Pro)
+Database: SQLite (local file per client)
+Features: 
+  - Date range filtering (useDateFilter hook)
+  - Drag & drop menu reordering (DraggableMenu)
+  - Free tier: 5 users forever
+  - Pro tier: Unlimited users (one-time $29 or $29/month)
+Deployment: Vercel (free tier) + SQLite databases (client-hosted)
+Last Updated: December 2026
