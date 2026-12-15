@@ -1,16 +1,15 @@
-Version: 2.0.2
+Version: 2.0.3
 Date: 2026-04-15
 App: Zentro ERP Suite
 
-Changes (v2.0.1):
-- Added version banner above the main header (always visible)
-- Added date range filter (From/To/Clear) to A/R Invoice / document workspace list
-- Added date range filter (From/To/Clear) to the generic list toolbar (all list modules)
-- Added date range hint/filter on invoice line-items step
-- Bumped visible version to v2.0.1
+Changes (v2.0.3):
+- Removed top version banner (took space). Version remains in footer and login screen.
 
-Carryover from v2.0.0:
-- Branding: Comrade ERP Pro -> Zentro ERP Suite
-- Draggable menu component (DraggableMenu.tsx) ready
-- useDateFilter hook for reusable date filtering
-- Professional styling (App.css)
+Changes (v2.0.2):
+- Added Retrieve/Refresh button to A/R Invoice / document list (DocWorkspace)
+- Show load error + Retry when document list fetch fails
+- Date filter no longer hides records with missing dates
+
+Changes (v2.0.1):
+- Date range filter (From/To/Clear) on A/R Invoice/doc list and generic list toolbar
+- Version bump on changes

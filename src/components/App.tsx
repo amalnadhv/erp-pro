@@ -49,7 +49,6 @@ import { COUNTRY_CURRENCIES, formatMoney, getActiveCurrency, setActiveCountry } 
 import { installEnterKeyNavigation } from '../utils/enterNavigation'
 import { ReportRetrieveButton, useRetrieve } from './ReportRetrieveButton'
 import { useDateFilter } from '../hooks/useDateFilter'
-import VersionBanner from './VersionBanner'
 import './App.css'
 
 const MENUS = [
@@ -8890,7 +8889,6 @@ const App = () => {
           ⚠️ Supabase not configured — set <code>VITE_SUPABASE_ANON_KEY</code> (and <code>VITE_SUPABASE_URL</code>) in <code>.env</code>, then restart the dev server. The app loads but data calls will fail until then.
         </div>
       )}
-      <VersionBanner showBadge={true} />
       <header className="erp-header">
         <div className="header-left">
           <button className="mobile-menu-btn" onClick={() => setSidebarOpen((v) => !v)} style={{ display: 'none', background: 'none', border: 'none', color: '#fff', fontSize: 20, cursor: 'pointer', padding: '2px 6px' }} title="Toggle menu">☰</button>
@@ -9391,7 +9389,7 @@ const App = () => {
       </div>
 
       <footer className="erp-footer">
-        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.2</span>
+        <span><span className="footer-brand">Zentro ERP Suite</span> <span className="footer-sep">|</span> v2.0.3</span>
         <span><span className="footer-region" onClick={() => setRegion(region === 'Global' ? 'GCC — MENA' : 'Global')} title="Click to toggle region">{region}</span></span>
         <span>© 2026 <b>{region}</b> — All Rights Reserved</span>
         {authTenant && <span>Credit: <b style={{ color: Number(authTenant.credit_balance) > 20 ? '#22c55e' : '#ef4444' }}>AED {Number(authTenant.credit_balance || 0).toFixed(2)}</b></span>}
